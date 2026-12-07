@@ -4,7 +4,7 @@
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '1796486290|6311147';
+const CACHE_VERSION = '1796651250|5789139';
 /** @type {string} */
 const CACHE_PREFIX = 'UapeaniBot-sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
@@ -110,6 +110,15 @@ self.addEventListener(
 				// Try to use cache first
 				const cache = await cacheFor(local);
 				if (isNavigate) {
+					// Red primero al abrir la página (auditoría R2, F-06): así el servidor (en PrayGamex, la API que decide
+					// quién abre la versión completa) responde en cada apertura; lo guardado solo se usa sin conexión.
+					try {
+						let net = await event.preloadResponse;
+						if (net == null) { net = await self.fetch(event.request); }
+						if (net.type === 'opaqueredirect' || !net.ok) { return net; }
+						if (isCacheable) { cache.put(event.request, net.clone()); }
+						return ENSURE_CROSSORIGIN_ISOLATION_HEADERS ? ensureCrossOriginIsolationHeaders(net) : net;
+					} catch (e) { /* sin conexión: lo guardado */ }
 					// Check if we have full cache during HTML page request.
 					/** @type {Response[]} */
 					const fullCache = await Promise.all(FULL_CACHE.map((name) => cacheFor(name).then((c) => c.match(name))));
