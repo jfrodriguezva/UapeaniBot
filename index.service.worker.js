@@ -4,14 +4,14 @@
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '1797349656|20284091';
+const CACHE_VERSION = '1797359845|23452693';
 /** @type {string} */
 const CACHE_PREFIX = 'UapeaniBot-sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 // Motor en caché propio (nombre = su contenido): sobrevive a las actualizaciones del juego.
 const ENGINE_CACHE = CACHE_PREFIX + 'engine-7bd95e011aef19f7';
 // La música de los niveles (una canción por paquete), igual: su propio caché.
-const MUSIC_CACHE = CACHE_PREFIX + 'music-4dc5d8052a32dcf8';
+const MUSIC_CACHE = CACHE_PREFIX + 'music-923793bef7445d06';
 const VOICE_CACHE = CACHE_PREFIX + 'voice-1a7f6bb50f214c0d';
 function cacheFor(name) { return caches.open(name === 'index.wasm' ? ENGINE_CACHE : (name.startsWith('musica/') ? MUSIC_CACHE : (name.startsWith('voz/') ? VOICE_CACHE : CACHE_NAME))); }
 /** @type {string} */
