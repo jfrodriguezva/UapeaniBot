@@ -4,7 +4,7 @@
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '1798044465|15343722';
+const CACHE_VERSION = '1798050402|14508656';
 /** @type {string} */
 const CACHE_PREFIX = 'UapeaniBot-sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
@@ -13,7 +13,8 @@ const ENGINE_CACHE = CACHE_PREFIX + 'engine-7bd95e011aef19f7';
 // La música de los niveles (una canción por paquete), igual: su propio caché.
 const MUSIC_CACHE = CACHE_PREFIX + 'music-923793bef7445d06';
 const VOICE_CACHE = CACHE_PREFIX + 'voice-c99f7fb98a7ce746';
-function cacheFor(name) { return caches.open(name === 'index.wasm' ? ENGINE_CACHE : (name.startsWith('musica/') ? MUSIC_CACHE : (name.startsWith('voz/') ? VOICE_CACHE : CACHE_NAME))); }
+const ART_CACHE = CACHE_PREFIX + 'art-5bcc1cf8e1cfa433';
+function cacheFor(name) { return caches.open(name === 'index.wasm' ? ENGINE_CACHE : name.startsWith('arte/') ? ART_CACHE : (name.startsWith('musica/') ? MUSIC_CACHE : (name.startsWith('voz/') ? VOICE_CACHE : CACHE_NAME))); }
 /** @type {string} */
 const OFFLINE_URL = 'index.offline.html';
 /** @type {boolean} */
@@ -34,7 +35,7 @@ self.addEventListener('activate', (event) => {
 	event.waitUntil(caches.keys().then(
 		function (keys) {
 			// Remove old caches.
-			return Promise.all(keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME && key !== ENGINE_CACHE && key !== MUSIC_CACHE && key !== VOICE_CACHE).map((key) => caches.delete(key)));
+			return Promise.all(keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME && key !== ENGINE_CACHE && key !== ART_CACHE && key !== MUSIC_CACHE && key !== VOICE_CACHE).map((key) => caches.delete(key)));
 		}
 	).then(function () {
 		// Enable navigation preload if available.
@@ -105,7 +106,7 @@ self.addEventListener(
 		const referrer = event.request.referrer || '';
 		const base = referrer.slice(0, referrer.lastIndexOf('/') + 1);
 		const local = url.startsWith(base) ? url.replace(base, '') : '';
-		const isCacheable = FULL_CACHE.some((v) => v === local) || local.startsWith('musica/') || local.startsWith('voz/') || (base === referrer && base.endsWith(CACHED_FILES[0]));
+		const isCacheable = FULL_CACHE.some((v) => v === local) || local.startsWith('arte/') || local.startsWith('musica/') || local.startsWith('voz/') || (base === referrer && base.endsWith(CACHED_FILES[0]));
 		if (isNavigate || isCacheable) {
 			event.respondWith((async () => {
 				// Try to use cache first
